@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>English Expression Tracker</title>
+<style>
+  :root {
+    --primary: #10b981;
+    --primary-dark: #059669;
+    --primary-light: #d1fae5;
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --text: #1e293b;
+    --text-muted: #64748b;
+    --border: #e2e8f0;
+    --danger: #ef4444;
+    --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md: 0 4px 6px rgba(0,0,0,0.07), 0 2px 4px rgba(0,0,0,0.05);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans KR', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ── 헤더 ── */
+  .header {
+    background: white;
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 60px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .header-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 17px;
+    color: var(--text);
+  }
+
+  .header-logo span { color: var(--primary); font-size: 22px; }
+
+  .header-actions { display: flex; gap: 10px; }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    transition: all 0.15s;
+  }
+
+  .btn-primary {
+    background: var(--primary);
+    color: white;
+  }
+  .btn-primary:hover { background: var(--primary-dark); }
+
+  .btn-outline {
+    background: white;
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-outline:hover { background: var(--bg); }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--text-muted);
+    padding: 8px;
+  }
+  .btn-ghost:hover { background: var(--bg); color: var(--text); }
+
+  /* ── 메인 레이아웃 ── */
+  .main { max-width: 1100px; margin: 0 auto; padding: 28px 24px; }
+
+  /* ── 통계 카드 ── */
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 28px; }
+
+  .stat-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+    box-shadow: var(--shadow);
+  }
+
+  .stat-label { font-size: 12px; color: var(--text-muted); font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; }
+  .stat-value { font-size: 32px; font-weight: 700; color: var(--text); margin: 6px 0 2px; }
+  .stat-sub { font-size: 12px; color: var(--text-muted); }
+
+  /* ── 오늘의 표현 ── */
+  .today-section { margin-bottom: 28px; }
+
+  .section-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 12px;
+  }
+
+  .today-card {
+    background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+    border: 1px solid #a7f3d0;
+    border-radius: 16px;
+    padding: 24px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: var(--shadow-md);
+  }
+
+  .today-left {}
+  .today-badge {
+    display: inline-block;
+    background: var(--primary);
+    color: white;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+    letter-spacing: 0.04em;
+  }
+
+  .today-expression { font-size: 26px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+  .today-meaning { font-size: 16px; color: #065f46; font-weight: 500; }
+  .today-tags { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+
+  .tag {
+    display: inline-block;
+    background: white;
+    border: 1px solid #a7f3d0;
+    color: var(--primary-dark);
+    font-size: 11px;
+    font-weight: 500;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  .today-right {}
+  .practice-btn {
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    padding: 12px 20px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    transition: all 0.15s;
+    min-width: 110px;
+  }
+  .practice-btn:hover { background: var(--primary-dark); transform: translateY(-1px); }
+  .practice-btn .icon { font-size: 22px; }
+
+  /* ── 검색 + 필터 ── */
+  .toolbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+  }
+
+  .search-wrap {
+    flex: 1;
+    min-width: 200px;
+    position: relative;
+  }
+
+  .search-wrap input {
+    width: 100%;
+    padding: 9px 14px 9px 36px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 14px;
+    background: white;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .search-wrap input:focus { border-color: var(--primary); }
+  .search-wrap .search-icon {
+    position: absolute;
+    left: 11px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    font-size: 15px;
+    pointer-events: none;
+  }
+
+  .tag-filters { display: flex; gap: 6px; flex-wrap: wrap; }
+
+  .tag-filter {
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: white;
+    color: var(--text-muted);
+    transition: all 0.15s;
+  }
+  .tag-filter:hover { border-color: var(--primary); color: var(--primary); }
+  .tag-filter.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+  /* ── 표현 카드 그리드 ── */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 14px;
+  }
+
+  .expr-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+    box-shadow: var(--shadow);
+    transition: all 0.15s;
+    cursor: pointer;
+    position: relative;
+  }
+  .expr-card:hover { box-shadow: var(--shadow-md); border-color: #a7f3d0; transform: translateY(-1px); }
+
+  .expr-card-date { font-size: 11px; color: var(--text-muted); margin-bottom: 8px; }
+  .expr-card-expression { font-size: 18px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+  .expr-card-meaning { font-size: 13px; color: var(--text-muted); margin-bottom: 10px; line-height: 1.5; }
+  .expr-card-example {
+    font-size: 12px;
+    color: #374151;
+    background: var(--bg);
+    border-left: 3px solid var(--primary);
+    padding: 6px 10px;
+    border-radius: 0 6px 6px 0;
+    margin-bottom: 8px;
+    line-height: 1.5;
+  }
+  .expr-card-tags { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 8px; }
+  .expr-card-tag {
+    background: var(--primary-light);
+    color: var(--primary-dark);
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 999px;
+  }
+
+  .expr-card-actions {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    display: flex;
+    gap: 4px;
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+  .expr-card:hover .expr-card-actions { opacity: 1; }
+
+  .icon-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    transition: all 0.15s;
+  }
+  .icon-btn-edit { background: #f1f5f9; color: var(--text-muted); }
+  .icon-btn-edit:hover { background: #e2e8f0; color: var(--text); }
+  .icon-btn-del { background: #fef2f2; color: var(--danger); }
+  .icon-btn-del:hover { background: #fee2e2; }
+
+  /* ── 빈 상태 ── */
+  .empty-state {
+    grid-column: 1/-1;
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-muted);
+  }
+  .empty-state .icon { font-size: 48px; margin-bottom: 14px; }
+  .empty-state h3 { font-size: 18px; font-weight: 600; color: var(--text); margin-bottom: 8px; }
+  .empty-state p { font-size: 14px; }
+
+  /* ── 모달 (표현 추가/수정) ── */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.4);
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.2s;
+  }
+  .overlay.open { opacity: 1; visibility: visible; }
+
+  .modal {
+    background: white;
+    border-radius: 16px;
+    padding: 28px;
+    width: 100%;
+    max-width: 560px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+    transform: translateY(20px);
+    transition: transform 0.2s;
+  }
+  .overlay.open .modal { transform: translateY(0); }
+
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 22px;
+  }
+  .modal-title { font-size: 18px; font-weight: 700; }
+
+  .form-group { margin-bottom: 16px; }
+  .form-label { display: block; font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+  .form-label .required { color: var(--danger); margin-left: 2px; }
+
+  .form-input, .form-textarea {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 14px;
+    color: var(--text);
+    background: white;
+    outline: none;
+    transition: border-color 0.15s;
+    font-family: inherit;
+  }
+  .form-input:focus, .form-textarea:focus { border-color: var(--primary); }
+  .form-textarea { resize: vertical; min-height: 72px; line-height: 1.5; }
+
+  /* 예시 문장 페어 */
+  .examples-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 8px; }
+  .example-pair {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    position: relative;
+  }
+  .example-pair input {
+    width: 100%;
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 13px;
+    color: var(--text);
+    background: white;
+    outline: none;
+    margin-bottom: 6px;
+    font-family: inherit;
+    transition: border-color 0.15s;
+  }
+  .example-pair input:last-of-type { margin-bottom: 0; }
+  .example-pair input:focus { border-color: var(--primary); }
+  .example-pair-label { font-size: 11px; font-weight: 600; color: var(--text-muted); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .remove-example-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: none;
+    background: #fee2e2;
+    color: var(--danger);
+    cursor: pointer;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .remove-example-btn:hover { background: #fecaca; }
+
+  /* 링크 */
+  .links-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 8px; }
+  .link-row { display: flex; gap: 8px; align-items: center; }
+  .link-row input {
+    flex: 1;
+    padding: 7px 10px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    font-size: 13px;
+    color: var(--text);
+    background: white;
+    outline: none;
+    font-family: inherit;
+    transition: border-color 0.15s;
+  }
+  .link-row input:focus { border-color: var(--primary); }
+
+  .add-more-btn {
+    background: none;
+    border: 1px dashed var(--border);
+    border-radius: 7px;
+    padding: 7px 12px;
+    font-size: 13px;
+    color: var(--text-muted);
+    cursor: pointer;
+    width: 100%;
+    transition: all 0.15s;
+    font-family: inherit;
+  }
+  .add-more-btn:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
+
+  /* 태그 입력 */
+  .tags-input-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 8px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: white;
+    min-height: 42px;
+    cursor: text;
+    transition: border-color 0.15s;
+  }
+  .tags-input-wrap:focus-within { border-color: var(--primary); }
+  .tag-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--primary-light);
+    color: var(--primary-dark);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 3px 8px;
+    border-radius: 999px;
+  }
+  .tag-chip button { background: none; border: none; cursor: pointer; color: var(--primary-dark); font-size: 11px; padding: 0; line-height: 1; }
+  .tag-chip button:hover { color: var(--danger); }
+  .tags-input-wrap input {
+    border: none;
+    outline: none;
+    font-size: 13px;
+    color: var(--text);
+    flex: 1;
+    min-width: 80px;
+    padding: 2px 4px;
+    background: transparent;
+    font-family: inherit;
+  }
+
+  .modal-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 24px; }
+
+  /* ── 플래시카드 모달 ── */
+  .flashcard-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.85);
+    z-index: 300;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.2s;
+  }
+  .flashcard-overlay.open { opacity: 1; visibility: visible; }
+
+  .flashcard-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    max-width: 540px;
+    margin-bottom: 20px;
+    color: white;
+  }
+  .flashcard-progress { font-size: 14px; font-weight: 500; color: rgba(255,255,255,0.7); }
+  .flashcard-progress b { color: white; }
+
+  .fc-progress-bar {
+    width: 100%;
+    max-width: 540px;
+    height: 4px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 2px;
+    margin-bottom: 28px;
+    overflow: hidden;
+  }
+  .fc-progress-fill {
+    height: 100%;
+    background: var(--primary);
+    border-radius: 2px;
+    transition: width 0.3s;
+  }
+
+  .flashcard-scene {
+    width: 100%;
+    max-width: 540px;
+    height: 320px;
+    perspective: 1000px;
+    cursor: pointer;
+    margin-bottom: 24px;
+  }
+
+  .flashcard-inner {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .flashcard-inner.flipped { transform: rotateY(180deg); }
+
+  .flashcard-face {
+    position: absolute;
+    inset: 0;
+    border-radius: 20px;
+    padding: 32px;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .flashcard-front {
+    background: white;
+    border: 1px solid var(--border);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  }
+
+  .flashcard-back {
+    background: linear-gradient(135deg, #065f46 0%, #047857 100%);
+    transform: rotateY(180deg);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  }
+
+  .fc-side-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 16px;
+    opacity: 0.5;
+  }
+  .flashcard-front .fc-side-label { color: var(--text); }
+  .flashcard-back .fc-side-label { color: white; }
+
+  .fc-ko-sentence {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.5;
+    margin-bottom: 12px;
+  }
+
+  .fc-meaning {
+    font-size: 15px;
+    color: var(--text-muted);
+  }
+
+  .fc-hint {
+    margin-top: auto;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .fc-expression {
+    font-size: 26px;
+    font-weight: 800;
+    color: white;
+    margin-bottom: 10px;
+  }
+
+  .fc-en-sentence {
+    font-size: 16px;
+    color: rgba(255,255,255,0.85);
+    line-height: 1.6;
+    font-style: italic;
+    background: rgba(255,255,255,0.1);
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-bottom: 10px;
+  }
+
+  .fc-en-meaning { font-size: 13px; color: rgba(255,255,255,0.6); margin-top: 8px; }
+
+  .fc-links {
+    margin-top: 12px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .fc-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(255,255,255,0.15);
+    color: white;
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    text-decoration: none;
+    transition: background 0.15s;
+  }
+  .fc-link:hover { background: rgba(255,255,255,0.25); }
+
+  .flashcard-nav {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+    max-width: 540px;
+    justify-content: center;
+  }
+
+  .nav-btn {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.2);
+    background: rgba(255,255,255,0.08);
+    color: white;
+    font-size: 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+  }
+  .nav-btn:hover { background: rgba(255,255,255,0.18); }
+  .nav-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+  .flip-hint-text {
+    font-size: 13px;
+    color: rgba(255,255,255,0.5);
+    text-align: center;
+    flex: 1;
+  }
+
+  .fc-close-btn {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: white;
+    border-radius: 8px;
+    padding: 8px 16px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: inherit;
+  }
+  .fc-close-btn:hover { background: rgba(255,255,255,0.2); }
+
+  /* 반응형 */
+  @media (max-width: 600px) {
+    .stats { grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .stat-value { font-size: 24px; }
+    .today-card { flex-direction: column; gap: 16px; }
+    .cards-grid { grid-template-columns: 1fr; }
+    .fc-expression { font-size: 20px; }
+    .fc-ko-sentence { font-size: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- 헤더 -->
+<header class="header">
+  <div class="header-logo">
+    <span>📗</span>
+    English Tracker
+  </div>
+  <div class="header-actions">
+    <button class="btn btn-outline" onclick="openFlashcardMode()">🃏 연습하기</button>
+    <button class="btn btn-primary" onclick="openAddModal()">+ 표현 추가</button>
+  </div>
+</header>
+
+<!-- 메인 -->
+<main class="main">
+
+  <!-- 통계 -->
+  <div class="stats">
+    <div class="stat-card">
+      <div class="stat-label">전체 표현</div>
+      <div class="stat-value" id="stat-total">0</div>
+      <div class="stat-sub">개 학습 완료</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">이번 주</div>
+      <div class="stat-value" id="stat-week">0</div>
+      <div class="stat-sub">개 추가</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">이번 달</div>
+      <div class="stat-value" id="stat-month">0</div>
+      <div class="stat-sub">개 추가</div>
+    </div>
+  </div>
+
+  <!-- 오늘의 표현 -->
+  <div class="today-section" id="today-section" style="display:none">
+    <div class="section-title">최근 학습 표현</div>
+    <div class="today-card">
+      <div class="today-left">
+        <div class="today-badge">LATEST</div>
+        <div class="today-expression" id="today-expr">—</div>
+        <div class="today-meaning" id="today-meaning">—</div>
+        <div class="today-tags" id="today-tags"></div>
+      </div>
+      <div class="today-right">
+        <button class="practice-btn" onclick="openFlashcardMode()">
+          <span class="icon">🃏</span>
+          <span>연습하기</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 툴바 -->
+  <div class="toolbar">
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="search-input" placeholder="표현, 뜻, 예문 검색..." oninput="renderCards()">
+    </div>
+    <div class="tag-filters" id="tag-filters">
+      <button class="tag-filter active" data-tag="all" onclick="setTagFilter('all')">전체</button>
+    </div>
+  </div>
+
+  <!-- 카드 그리드 -->
+  <div class="cards-grid" id="cards-grid">
+    <div class="empty-state">
+      <div class="icon">📖</div>
+      <h3>아직 추가된 표현이 없어요</h3>
+      <p>오른쪽 위 <b>+ 표현 추가</b> 버튼으로 첫 번째 표현을 추가해보세요!</p>
+    </div>
+  </div>
+
+</main>
+
+<!-- ── 표현 추가/수정 모달 ── -->
+<div class="overlay" id="add-modal" onclick="closeAddModal(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-title">새 표현 추가</div>
+      <button class="btn btn-ghost" onclick="closeAddModal()">✕</button>
+    </div>
+
+    <input type="hidden" id="edit-id">
+
+    <div class="form-group">
+      <label class="form-label">영어 표현 <span class="required">*</span></label>
+      <input class="form-input" id="field-expression" type="text" placeholder="예: pull the plug">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">뜻 (한국어) <span class="required">*</span></label>
+      <input class="form-input" id="field-meaning" type="text" placeholder="예: 어떤 일을 중단하다">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">예시 문장</label>
+      <div class="examples-list" id="examples-list"></div>
+      <button class="add-more-btn" onclick="addExamplePair()">+ 예시 문장 추가 (한국어 ↔ 영어)</button>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">참고 링크</label>
+      <div class="links-list" id="links-list"></div>
+      <button class="add-more-btn" onclick="addLinkRow()">+ 링크 추가</button>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">태그</label>
+      <div class="tags-input-wrap" id="tags-input-wrap" onclick="document.getElementById('tags-text').focus()">
+        <input type="text" id="tags-text" placeholder="태그 입력 후 Enter (예: 비즈니스, 관용구)" onkeydown="handleTagInput(event)">
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeAddModal()">취소</button>
+      <button class="btn btn-primary" onclick="saveExpression()">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── 플래시카드 모달 ── -->
+<div class="flashcard-overlay" id="flashcard-overlay">
+  <div class="flashcard-header">
+    <div>
+      <div style="font-size:16px;font-weight:700;color:white;">🃏 플래시카드 연습</div>
+      <div class="flashcard-progress">
+        <b id="fc-current">1</b> / <span id="fc-total">1</span>
+      </div>
+    </div>
+    <button class="fc-close-btn" onclick="closeFlashcard()">✕ 닫기</button>
+  </div>
+
+  <div class="fc-progress-bar">
+    <div class="fc-progress-fill" id="fc-progress-fill" style="width:0%"></div>
+  </div>
+
+  <div class="flashcard-scene" id="flashcard-scene" onclick="flipCard()">
+    <div class="flashcard-inner" id="flashcard-inner">
+      <!-- 앞면 (한국어) -->
+      <div class="flashcard-face flashcard-front">
+        <div class="fc-side-label">🇰🇷 한국어로 보고 영어로 말해보세요</div>
+        <div class="fc-ko-sentence" id="fc-ko-sentence">—</div>
+        <div class="fc-meaning" id="fc-meaning-front">—</div>
+        <div class="fc-hint" style="margin-top:20px">
+          <span>👆</span>
+          <span>카드를 클릭하면 정답을 확인할 수 있어요</span>
+        </div>
+      </div>
+      <!-- 뒷면 (영어) -->
+      <div class="flashcard-face flashcard-back">
+        <div class="fc-side-label" style="opacity:0.6">🇺🇸 정답</div>
+        <div class="fc-expression" id="fc-expression">—</div>
+        <div class="fc-en-sentence" id="fc-en-sentence">—</div>
+        <div class="fc-en-meaning" id="fc-en-meaning">—</div>
+        <div class="fc-links" id="fc-links"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="flashcard-nav">
+    <button class="nav-btn" id="fc-prev" onclick="fcNavigate(-1)">←</button>
+    <span class="flip-hint-text">카드 클릭 시 정답 공개</span>
+    <button class="nav-btn" id="fc-next" onclick="fcNavigate(1)">→</button>
+  </div>
+</div>
+
+<script>
+// ── 데이터 ──────────────────────────────
+const STORAGE_KEY = 'english_tracker_v1';
+
+function loadData() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+  } catch { return []; }
+}
+
+function saveData(data) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+
+function genId() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2);
+}
+
+// ── 상태 ──────────────────────────────
+let currentTagFilter = 'all';
+let editingTags = [];
+let fcItems = [];
+let fcIndex = 0;
+let fcFlipped = false;
+
+// ── 날짜 헬퍼 ──────────────────────────
+function todayStr() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function weekAgo() {
+  const d = new Date();
+  d.setDate(d.getDate() - 7);
+  return d.toISOString().slice(0, 10);
+}
+
+function monthAgo() {
+  const d = new Date();
+  d.setDate(d.getDate() - 30);
+  return d.toISOString().slice(0, 10);
+}
+
+function fmtDate(str) {
+  const d = new Date(str + 'T00:00:00');
+  return d.toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' });
+}
+
+// ── 통계 렌더 ──────────────────────────
+function renderStats() {
+  const data = loadData();
+  const wa = weekAgo(), ma = monthAgo();
+  document.getElementById('stat-total').textContent = data.length;
+  document.getElementById('stat-week').textContent = data.filter(e => e.dateAdded >= wa).length;
+  document.getElementById('stat-month').textContent = data.filter(e => e.dateAdded >= ma).length;
+}
+
+// ── 오늘의 표현 ──────────────────────────
+function renderToday() {
+  const data = loadData();
+  const section = document.getElementById('today-section');
+  if (!data.length) { section.style.display = 'none'; return; }
+  section.style.display = 'block';
+  const latest = [...data].sort((a, b) => b.dateAdded.localeCompare(a.dateAdded))[0];
+  document.getElementById('today-expr').textContent = latest.expression;
+  document.getElementById('today-meaning').textContent = latest.meaning;
+  const tagsEl = document.getElementById('today-tags');
+  tagsEl.innerHTML = (latest.tags || []).map(t => `<span class="tag">${t}</span>`).join('');
+}
+
+// ── 태그 필터 ──────────────────────────
+function renderTagFilters() {
+  const data = loadData();
+  const allTags = new Set(data.flatMap(e => e.tags || []));
+  const wrap = document.getElementById('tag-filters');
+  const existing = currentTagFilter;
+  wrap.innerHTML = `<button class="tag-filter ${existing === 'all' ? 'active' : ''}" data-tag="all" onclick="setTagFilter('all')">전체</button>`;
+  allTags.forEach(tag => {
+    wrap.innerHTML += `<button class="tag-filter ${existing === tag ? 'active' : ''}" data-tag="${tag}" onclick="setTagFilter('${tag}')">${tag}</button>`;
+  });
+}
+
+function setTagFilter(tag) {
+  currentTagFilter = tag;
+  renderTagFilters();
+  renderCards();
+}
+
+// ── 카드 렌더 ──────────────────────────
+function renderCards() {
+  const data = loadData();
+  const q = document.getElementById('search-input').value.toLowerCase().trim();
+  const grid = document.getElementById('cards-grid');
+
+  let filtered = data;
+  if (currentTagFilter !== 'all') {
+    filtered = filtered.filter(e => (e.tags || []).includes(currentTagFilter));
+  }
+  if (q) {
+    filtered = filtered.filter(e =>
+      e.expression.toLowerCase().includes(q) ||
+      e.meaning.toLowerCase().includes(q) ||
+      (e.examples || []).some(ex => ex.ko.toLowerCase().includes(q) || ex.en.toLowerCase().includes(q))
+    );
+  }
+
+  filtered = [...filtered].sort((a, b) => b.dateAdded.localeCompare(a.dateAdded));
+
+  if (!filtered.length) {
+    grid.innerHTML = `<div class="empty-state">
+      <div class="icon">🔍</div>
+      <h3>${data.length ? '검색 결과가 없어요' : '아직 추가된 표현이 없어요'}</h3>
+      <p>${data.length ? '다른 검색어나 태그를 시도해보세요.' : '오른쪽 위 <b>+ 표현 추가</b> 버튼으로 첫 번째 표현을 추가해보세요!'}</p>
+    </div>`;
+    return;
+  }
+
+  grid.innerHTML = filtered.map(e => {
+    const firstEx = e.examples && e.examples[0];
+    const exHtml = firstEx
+      ? `<div class="expr-card-example">
+          <div style="font-size:11px;color:var(--text-muted);margin-bottom:2px">예시</div>
+          <div style="color:var(--text-muted)">${firstEx.ko}</div>
+          <div style="color:var(--text);margin-top:2px;font-style:italic">${firstEx.en}</div>
+         </div>`
+      : '';
+    const tagsHtml = (e.tags || []).map(t => `<span class="expr-card-tag">${t}</span>`).join('');
+    return `<div class="expr-card" onclick="openEditModal('${e.id}')">
+      <div class="expr-card-actions">
+        <button class="icon-btn icon-btn-edit" onclick="event.stopPropagation();openEditModal('${e.id}')">✏️</button>
+        <button class="icon-btn icon-btn-del" onclick="event.stopPropagation();deleteExpr('${e.id}')">🗑️</button>
+      </div>
+      <div class="expr-card-date">${fmtDate(e.dateAdded)}</div>
+      <div class="expr-card-expression">${e.expression}</div>
+      <div class="expr-card-meaning">${e.meaning}</div>
+      ${exHtml}
+      <div class="expr-card-tags">${tagsHtml}</div>
+    </div>`;
+  }).join('');
+}
+
+// ── 전체 렌더 ──────────────────────────
+function renderAll() {
+  renderStats();
+  renderToday();
+  renderTagFilters();
+  renderCards();
+}
+
+// ── 모달 열기/닫기 ──────────────────────
+function openAddModal() {
+  resetModal();
+  document.getElementById('modal-title').textContent = '새 표현 추가';
+  document.getElementById('add-modal').classList.add('open');
+}
+
+function openEditModal(id) {
+  const data = loadData();
+  const item = data.find(e => e.id === id);
+  if (!item) return;
+
+  resetModal();
+  document.getElementById('modal-title').textContent = '표현 수정';
+  document.getElementById('edit-id').value = id;
+  document.getElementById('field-expression').value = item.expression;
+  document.getElementById('field-meaning').value = item.meaning;
+
+  (item.examples || []).forEach(ex => addExamplePair(ex.ko, ex.en));
+  (item.links || []).forEach(lk => addLinkRow(lk.title, lk.url));
+
+  editingTags = [...(item.tags || [])];
+  renderTagChips();
+
+  document.getElementById('add-modal').classList.add('open');
+}
+
+function closeAddModal(event) {
+  if (event && event.target !== document.getElementById('add-modal')) return;
+  document.getElementById('add-modal').classList.remove('open');
+}
+
+function resetModal() {
+  document.getElementById('edit-id').value = '';
+  document.getElementById('field-expression').value = '';
+  document.getElementById('field-meaning').value = '';
+  document.getElementById('examples-list').innerHTML = '';
+  document.getElementById('links-list').innerHTML = '';
+  editingTags = [];
+  renderTagChips();
+}
+
+// ── 예시 문장 ──────────────────────────
+function addExamplePair(ko = '', en = '') {
+  const list = document.getElementById('examples-list');
+  const div = document.createElement('div');
+  div.className = 'example-pair';
+  div.innerHTML = `
+    <button class="remove-example-btn" onclick="this.parentElement.remove()">✕</button>
+    <div class="example-pair-label">🇰🇷 한국어 예시</div>
+    <input type="text" placeholder="한국어 예시 문장을 입력하세요" class="ex-ko" value="${ko.replace(/"/g, '&quot;')}">
+    <div class="example-pair-label" style="margin-top:8px">🇺🇸 영어 예시</div>
+    <input type="text" placeholder="English example sentence" class="ex-en" value="${en.replace(/"/g, '&quot;')}">
+  `;
+  list.appendChild(div);
+}
+
+// ── 링크 ──────────────────────────────
+function addLinkRow(title = '', url = '') {
+  const list = document.getElementById('links-list');
+  const div = document.createElement('div');
+  div.className = 'link-row';
+  div.innerHTML = `
+    <input type="text" placeholder="제목 (예: 유튜브 강의)" class="link-title" value="${title.replace(/"/g, '&quot;')}" style="flex:0.8">
+    <input type="text" placeholder="URL" class="link-url" value="${url.replace(/"/g, '&quot;')}" style="flex:1.5">
+    <button class="icon-btn icon-btn-del" onclick="this.parentElement.remove()" style="flex-shrink:0">✕</button>
+  `;
+  list.appendChild(div);
+}
+
+// ── 태그 ──────────────────────────────
+function renderTagChips() {
+  const wrap = document.getElementById('tags-input-wrap');
+  const input = document.getElementById('tags-text');
+  wrap.innerHTML = '';
+  editingTags.forEach((tag, i) => {
+    const chip = document.createElement('span');
+    chip.className = 'tag-chip';
+    chip.innerHTML = `${tag} <button onclick="removeTag(${i})">✕</button>`;
+    wrap.appendChild(chip);
+  });
+  wrap.appendChild(input);
+}
+
+function removeTag(i) {
+  editingTags.splice(i, 1);
+  renderTagChips();
+}
+
+function handleTagInput(e) {
+  if (e.key === 'Enter' || e.key === ',') {
+    e.preventDefault();
+    const val = e.target.value.trim().replace(/,/g, '');
+    if (val && !editingTags.includes(val)) {
+      editingTags.push(val);
+      renderTagChips();
+    }
+    e.target.value = '';
+  }
+}
+
+// ── 저장 ──────────────────────────────
+function saveExpression() {
+  const expr = document.getElementById('field-expression').value.trim();
+  const meaning = document.getElementById('field-meaning').value.trim();
+  if (!expr || !meaning) {
+    alert('표현과 뜻은 필수 입력 항목입니다.');
+    return;
+  }
+
+  // 태그 입력창에 미완성 텍스트 있으면 자동 추가
+  const tagsText = document.getElementById('tags-text').value.trim();
+  if (tagsText && !editingTags.includes(tagsText)) editingTags.push(tagsText);
+
+  const examples = [...document.querySelectorAll('#examples-list .example-pair')].map(p => ({
+    ko: p.querySelector('.ex-ko').value.trim(),
+    en: p.querySelector('.ex-en').value.trim(),
+  })).filter(ex => ex.ko || ex.en);
+
+  const links = [...document.querySelectorAll('#links-list .link-row')].map(r => ({
+    title: r.querySelector('.link-title').value.trim(),
+    url: r.querySelector('.link-url').value.trim(),
+  })).filter(lk => lk.url);
+
+  const data = loadData();
+  const editId = document.getElementById('edit-id').value;
+
+  if (editId) {
+    const idx = data.findIndex(e => e.id === editId);
+    if (idx !== -1) {
+      data[idx] = { ...data[idx], expression: expr, meaning, examples, links, tags: editingTags };
+    }
+  } else {
+    data.push({ id: genId(), expression: expr, meaning, examples, links, tags: editingTags, dateAdded: todayStr() });
+  }
+
+  saveData(data);
+  closeAddModal();
+  renderAll();
+}
+
+// ── 삭제 ──────────────────────────────
+function deleteExpr(id) {
+  if (!confirm('이 표현을 삭제하시겠어요?')) return;
+  const data = loadData().filter(e => e.id !== id);
+  saveData(data);
+  renderAll();
+}
+
+// ── 플래시카드 ──────────────────────────
+function openFlashcardMode() {
+  const data = loadData();
+  if (!data.length) { alert('먼저 표현을 추가해주세요!'); return; }
+
+  // 예시 문장이 있는 항목 우선, 없으면 전체
+  fcItems = data.filter(e => e.examples && e.examples.length);
+  if (!fcItems.length) fcItems = data;
+  fcItems = [...fcItems].sort(() => Math.random() - 0.5); // 랜덤 셔플
+
+  fcIndex = 0;
+  document.getElementById('flashcard-overlay').classList.add('open');
+  renderFlashcard();
+}
+
+function closeFlashcard() {
+  document.getElementById('flashcard-overlay').classList.remove('open');
+}
+
+function renderFlashcard() {
+  if (!fcItems.length) return;
+  const item = fcItems[fcIndex];
+  const total = fcItems.length;
+
+  document.getElementById('fc-current').textContent = fcIndex + 1;
+  document.getElementById('fc-total').textContent = total;
+  document.getElementById('fc-progress-fill').style.width = ((fcIndex + 1) / total * 100) + '%';
+
+  // 예시 문장 첫 번째 선택 (없으면 뜻으로 대체)
+  const ex = item.examples && item.examples[0];
+  document.getElementById('fc-ko-sentence').textContent = ex ? ex.ko || '(한국어 예문 없음)' : '(예문 없음)';
+  document.getElementById('fc-meaning-front').textContent = '뜻: ' + item.meaning;
+  document.getElementById('fc-expression').textContent = item.expression;
+  document.getElementById('fc-en-sentence').textContent = ex ? ex.en || '(English example not set)' : item.expression;
+  document.getElementById('fc-en-meaning').textContent = item.meaning;
+
+  // 링크
+  const linksEl = document.getElementById('fc-links');
+  linksEl.innerHTML = (item.links || []).map(lk =>
+    `<a class="fc-link" href="${lk.url}" target="_blank" rel="noopener">🔗 ${lk.title || 'Link'}</a>`
+  ).join('');
+
+  // 네비게이션 버튼
+  document.getElementById('fc-prev').disabled = fcIndex === 0;
+  document.getElementById('fc-next').disabled = fcIndex === fcItems.length - 1;
+
+  // 뒤집기 초기화
+  fcFlipped = false;
+  document.getElementById('flashcard-inner').classList.remove('flipped');
+}
+
+function flipCard() {
+  fcFlipped = !fcFlipped;
+  document.getElementById('flashcard-inner').classList.toggle('flipped', fcFlipped);
+}
+
+function fcNavigate(dir) {
+  const next = fcIndex + dir;
+  if (next < 0 || next >= fcItems.length) return;
+  fcIndex = next;
+  renderFlashcard();
+}
+
+// 키보드 단축키 (← → Space)
+document.addEventListener('keydown', e => {
+  const fcOpen = document.getElementById('flashcard-overlay').classList.contains('open');
+  if (!fcOpen) return;
+  if (e.key === 'ArrowLeft') fcNavigate(-1);
+  else if (e.key === 'ArrowRight') fcNavigate(1);
+  else if (e.key === ' ') { e.preventDefault(); flipCard(); }
+  else if (e.key === 'Escape') closeFlashcard();
+});
+
+// ── 초기 로드 ──────────────────────────
+renderAll();
+</script>
+</body>
+</html>
