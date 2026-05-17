@@ -1171,9 +1171,17 @@ function openFlashcardMode() {
   const data = loadData();
   if (!data.length) { alert('먼저 표현을 추가해주세요!'); return; }
 
-  // 예시 문장이 있는 항목 우선, 없으면 전체
-  fcItems = data.filter(e => e.examples && e.examples.length);
-  if (!fcItems.length) fcItems = data;
+  // 예시 문장 하나당 카드 1장으로 펼치기
+  fcItems = [];
+  data.forEach(e => {
+    if (e.examples && e.examples.length) {
+      e.examples.forEach((ex, i) => {
+        fcItems.push({ ...e, currentExample: ex, exIndex: i + 1, exTotal: e.examples.length });
+      });
+    } else {
+      fcItems.push({ ...e, currentExample: null, exIndex: 0, exTotal: 0 });
+    }
+  });
   fcItems = [...fcItems].sort(() => Math.random() - 0.5); // 랜덤 셔플
 
   fcIndex = 0;
@@ -1194,13 +1202,13 @@ function renderFlashcard() {
   document.getElementById('fc-total').textContent = total;
   document.getElementById('fc-progress-fill').style.width = ((fcIndex + 1) / total * 100) + '%';
 
-  // 예시 문장 첫 번째 선택 (없으면 뜻으로 대체)
-  const ex = item.examples && item.examples[0];
+  const ex = item.currentExample;
+  const exLabel = item.exTotal > 1 ? ` (예시 ${item.exIndex}/${item.exTotal})` : '';
   document.getElementById('fc-ko-sentence').textContent = ex ? ex.ko || '(한국어 예문 없음)' : '(예문 없음)';
-  document.getElementById('fc-meaning-front').textContent = '뜻: ' + item.meaning;
+  document.getElementById('fc-meaning-front').textContent = '뜻: ' + item.meaning + exLabel;
   document.getElementById('fc-expression').textContent = item.expression;
   document.getElementById('fc-en-sentence').textContent = ex ? ex.en || '(English example not set)' : item.expression;
-  document.getElementById('fc-en-meaning').textContent = item.meaning;
+  document.getElementById('fc-en-meaning').textContent = item.meaning + exLabel;
 
   // 링크
   const linksEl = document.getElementById('fc-links');
